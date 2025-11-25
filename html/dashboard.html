@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - AgroTech Intelligence</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-container">
+      <a href="#" class="logo">🌾 AgroTech Intelligence</a>
+      <ul class="nav-links">
+        <li><a href="/html/index.html">Inicio</a></li>
+        <li><a href="/html/index.html#nosotros">Nosotros</a></li>
+        <li><a href="/html/dashboard.html" class="active">Dashboard</a></li>
+        <li><a href="/html/creators.html">Equipo</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="dashboard-hero">
+    <div class="hero-content">
+      <h1>📊 Panel de Inteligencia de Negocios Agrícola</h1>
+      <p>Sistema de análisis en tiempo real del sector agrícola colombiano</p>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section class="config-section" id="config-instructions">
+    <div class="config-card">
+      <h2>⚙️ Configuración de Power BI</h2>
+      <p class="config-subtitle">Ingresa la URL de tu dashboard de Power BI</p>
+
+      <div class="url-input-section">
+        <label for="powerbi-url">URL de Power BI:</label>
+        <input type="text" id="powerbi-url"
+        value="https://app.powerbi.com/view?r=eyJrIjoiNzQ2YjJiZjctNzNiYi00OTRlLWFkMWYtYTcyN2I5MzFiN2Y2IiwidCI6IjJkYzMwY2ViLTkwZmQtNDJjMC1iNjNjLTVhY2RkMTI4OTBiMSIsImMiOjR9"
+        placeholder="https://app.powerbi.com/view?r=..."
+        />
+        <button class="btn-primary" onclick="insertarDashboard()">🔗 Conectar Dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="tabs-section">
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2 id="section-title">📈 Panel de Control General</h2>
+        <div class="section-actions">
+          <button class="btn-icon" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+          <button class="btn-icon" onclick="refreshDashboard()" title="Actualizar">↻</button>
+          <button class="btn-icon" onclick="mostrarConfig()" title="Configuración">⚙️</button>
+        </div>
+      </div>
+
+      <div class="embed-container" id="powerbi-container">
+        <div class="embed-placeholder" id="placeholder">
+          <h3>Dashboard Power BI</h3>
+          <p>Configura y conecta el dashboard para visualizar los datos</p>
+          <button class="btn-primary" onclick="mostrarConfig()">🔗 Ir a Configuración</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCRIPT -->
+  <script>
+    let dashboardConnected = false;
+
+    // Función para insertar el dashboard
+    function insertarDashboard() {
+      const url = document.getElementById("powerbi-url").value.trim();
+      
+      if (!url) {
+        alert("Por favor, ingresa una URL válida de Power BI");
+        return;
+      }
+
+      // Insertar el iframe con el dashboard
+      document.getElementById("powerbi-container").innerHTML = `
+        <iframe class="powerbi-frame"
+          src="${url}"
+          frameborder="0"
+          allowFullScreen="true">
+        </iframe>
+      `;
+
+      dashboardConnected = true;
+      
+      // Ocultar la sección de configuración
+      document.getElementById("config-instructions").style.display = "none";
+      
+      console.log("Dashboard conectado exitosamente");
+    }
+
+    // Función para refrescar el dashboard
+    function refreshDashboard() {
+      const iframe = document.querySelector(".powerbi-frame");
+      if (iframe) {
+        iframe.src = iframe.src;
+        console.log("Dashboard actualizado");
+      } else {
+        alert("Primero debes conectar el dashboard");
+      }
+    }
+
+    // Función para pantalla completa
+    function toggleFullscreen() {
+      const container = document.getElementById("powerbi-container");
+      
+      if (!document.fullscreenElement) {
+        container.requestFullscreen().catch(err => {
+          console.error("Error al entrar en pantalla completa:", err);
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // Función para mostrar/ocultar configuración
+    function mostrarConfig() {
+      const configSection = document.getElementById("config-instructions");
+      if (configSection.style.display === "none") {
+        configSection.style.display = "block";
+      } else {
+        configSection.style.display = "none";
+      }
+    }
+
+    // Auto-conectar si hay URL al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      const url = document.getElementById("powerbi-url").value.trim();
+      if (url.includes("view?r=")) {
+        console.log("URL detectada, auto-conectando dashboard...");
+        setTimeout(insertarDashboard, 300);
+      }
+    });
+  </script>
+
+</body>
+</html>
